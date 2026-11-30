@@ -17,12 +17,20 @@ N_DEMO_CLIPS = 4
 
 
 def find_root():
-    """The repo's top folder (the one that contains models/ and results/)."""
-    here = Path.cwd().resolve()
-    for folder in [here, *here.parents]:
-        if (folder / "models").is_dir() and (folder / "results").is_dir():
-            return folder
-    raise SystemExit("Open the notebook from inside the repo folder (the one with models/ and results/).")
+    """The repo's top folder (the one that contains models/ and results/).
+
+    Looks next to this file first, then at the folder the notebook was started from.
+    """
+    starts = [Path(__file__).resolve().parent, Path.cwd().resolve()]
+    for start in starts:
+        for folder in [start, *start.parents]:
+            if (folder / "models").is_dir() and (folder / "results").is_dir():
+                return folder
+    raise SystemExit(
+        "Can't find the repo folder (the one with models/ and results/).\n"
+        f"demo_clips.py is in: {starts[0]}\n"
+        "Move demo_clips.py and the notebooks into the repo's top folder and try again."
+    )
 
 
 ROOT = find_root()
