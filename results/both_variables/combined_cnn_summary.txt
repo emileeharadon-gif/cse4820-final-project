@@ -1,0 +1,55 @@
+Combined CNN experiment results
+Run date: December 8, 2026
+
+The combined models receive both log-mel spectrograms and 40 pooled MFCC values.
+They use the existing shared features.npz archive and unchanged recording-level splits.
+Training: 252 recordings / 1,896 clips; validation: 54 / 398; test: 54 / 370.
+MFCC normalization was calculated using training clips only.
+
+Model                                Test accuracy   Macro F1  Correct / total
+--------------------------------------------------------------------------------
+Logistic Regression                        36.76%     0.3718       136 / 370
+Random Forest                              34.32%     0.3382       127 / 370
+Original CNN without pooling               32.43%     0.3200       120 / 370
+Original CNN with max pooling              27.30%     0.2848       101 / 370
+Combined CNN without pooling               31.62%     0.3092       117 / 370
+Combined CNN with max pooling              34.59%     0.3464       128 / 370
+
+Changes relative to the matching original CNN:
+- Without pooling: -0.81 percentage points in accuracy; -0.0108 macro F1.
+- With max pooling: +7.30 percentage points in accuracy; +0.0616 macro F1.
+
+Training and model selection:
+- Without pooling: selected epoch 7 of 15 completed; best validation macro F1 0.2331; training time 38.9 seconds on cpu.
+  Final-epoch training / validation macro F1: 1.0000 / 0.2038.
+- With max pooling: selected epoch 2 of 10 completed; best validation macro F1 0.2768; training time 75.2 seconds on cpu.
+  Final-epoch training / validation macro F1: 0.9917 / 0.2228.
+- Both: 355,564 parameters, seed 42, batch size 32, Adam learning rate 0.001,
+  weight decay 0.0001, dropout 0.3, balanced training-only class weights,
+  maximum 40 epochs, and early stopping after 8 epochs without validation F1 improvement.
+- Checkpoints were selected by validation macro F1, then evaluated on the test set.
+
+Interpretation:
+Adding MFCCs improved the max-pooling CNN in this run but did not improve the
+CNN without pooling. Logistic Regression remains the best model by test accuracy.
+Both combined CNNs still show a substantial training-validation gap (overfitting).
+
+Limits:
+These are single-seed results on one split, without a significance test.
+Earlier model scores were read from their existing reports rather than retrained.
+The new CNNs ran on CPU; the original CNN reports record Apple MPS training.
+The observed differences do not isolate a guaranteed benefit or harm from MFCC fusion.
+
+Files:
+- results/both_variables/cnn_both_results.json and cnnmax_both_results.json:
+  full test metrics, per-species scores, confusion matrices, and run settings.
+- results/both_variables/*_learning_curves.png and *_confusion.png: graphs.
+- checkpoints/both_variables/: learned weights, epoch histories, run summaries,
+  and per-test-clip predictions (Git-ignored).
+
+Reproduction commands from the repository root:
+  .venv/bin/python modified_cnns/cnn_combined.py --evaluate-only --device cpu
+  .venv/bin/python modified_cnns/cnnmax_combined.py --evaluate-only --device cpu
+
+Only the startup import paths were fixed; architecture and default settings
+were retained. Nothing was committed or pushed.

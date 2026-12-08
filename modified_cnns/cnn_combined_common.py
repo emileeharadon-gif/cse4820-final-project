@@ -11,6 +11,7 @@ import json
 import os
 import platform
 import random
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,12 +23,12 @@ from sklearn.metrics import accuracy_score, f1_score
 from torch import nn
 from torch.utils.data import DataLoader, Subset, TensorDataset
 
-if __package__:
-    from .common import evaluate
-else:
-    from common import evaluate
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if not __package__:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from models.common import evaluate
+
 os.environ.setdefault("MPLCONFIGDIR", str(PROJECT_ROOT / ".cache" / "matplotlib"))
 
 

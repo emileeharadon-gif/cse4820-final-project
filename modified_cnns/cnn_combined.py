@@ -3,7 +3,7 @@
 if __package__:
     from .cnn_combined_common import BirdCNN, run
 else:
-    from .cnn_combined_common import BirdCNN, run
+    from cnn_combined_common import BirdCNN, run
 
 
 class CNN(BirdCNN):
